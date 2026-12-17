@@ -17,13 +17,14 @@ jobs:
           submodules: recursive
 
       - name: Select Xcode Version
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
 
       - name: Build Native Swift/Obj-C Novetus iOS App
         run: |
           xcodebuild -project Novetus_iOS/Novetus_iOS.xcodeproj \
                      -scheme Novetus_iOS \
                      -sdk iphoneos \
+                     -destination 'generic/platform=iOS' \
                      -configuration Release \
                      -derivedDataPath build \
                      CODE_SIGNING_ALLOWED=NO \
@@ -33,11 +34,12 @@ jobs:
       - name: Package Native Novetus iOS IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/Novetus_iOS.app Payload/
-          zip -r Novetus_iOS_Native.ipa Payload
+          cp -R build/Build/Products/Release-iphoneos/Novetus_iOS.app Payload/
+          zip -qry Novetus_iOS_Native.ipa Payload
 
       - name: Upload Native Novetus IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Novetus_iOS_Native_IPA
           path: Novetus_iOS_Native.ipa
+
